@@ -144,7 +144,7 @@
         #blog { background-color: #fff; }
         .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
         .blog-card {
-            background: #fff; border: 1px solid #eee; border-radius: 12px; overflow: hidden;
+            display: block; background: #fff; border: 1px solid #eee; border-radius: 12px; overflow: hidden;
             transition: 0.4s ease; cursor: pointer;
         }
         .blog-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); }
@@ -371,7 +371,7 @@
             <p style="text-align:center; color:#888; margin-top:-10px; margin-bottom:30px;">율언이 전해드리는 명쾌한 법률 가이드</p>
             <div class="bar"></div>
         </div>
-        <div class="blog-grid">
+        <div class="blog-grid" id="blog-grid">
             <article class="blog-card reveal delay-1" onclick="window.open('https://blog.naver.com/goodluck-withus/224069569461')">
                 <div class="blog-img-box">
                     <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=600&q=80" alt="지역주택조합"
@@ -433,6 +433,7 @@
                 <script charset="UTF-8" class="daum_roughmap_loader_script" src="https://t1.kakaocdn.net/kakaomapweb/roughmap/loader/prod/roughmapLoader.js"></script>
                 <script charset="UTF-8">
                     (function () {
+                        if (!window.daum || !daum.roughmap) return;
                         var box = document.querySelector('.map-box');
                         new daum.roughmap.Lander({
                             "timestamp" : "1797400860980",
@@ -527,6 +528,46 @@
         const revealElements = document.querySelectorAll('.reveal');
         revealElements.forEach(el => revealObserver.observe(el));
     });
+
+    // [블로그 최신 글 자동 표시] posts.json 은 GitHub Actions 가 매일 갱신합니다. 실패하면 위에 적힌 기본 카드가 그대로 보입니다.
+    (function () {
+        var FALLBACK_IMG = 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80';
+        var grid = document.getElementById('blog-grid');
+        if (!grid || !window.fetch) return;
+        fetch('posts.json', { cache: 'no-cache' })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (data) {
+                var posts = (data && data.posts) || [];
+                if (!posts.length) return;
+                var frag = document.createDocumentFragment();
+                posts.slice(0, 3).forEach(function (p, i) {
+                    if (!/^https:\/\/(m\.)?blog\.naver\.com\//.test(p.link || '')) return;
+                    var a = document.createElement('a');
+                    a.className = 'blog-card reveal delay-' + (i + 1);
+                    a.href = p.link; a.target = '_blank'; a.rel = 'noopener';
+
+                    var box = document.createElement('div'); box.className = 'blog-img-box';
+                    var img = document.createElement('img');
+                    img.alt = p.title || ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+                    img.src = p.image || FALLBACK_IMG;
+                    img.onerror = function () { img.onerror = null; img.src = FALLBACK_IMG; };
+                    box.appendChild(img);
+
+                    var c = document.createElement('div'); c.className = 'blog-content';
+                    if (p.date) { var d = document.createElement('span'); d.className = 'blog-date'; d.textContent = p.date; c.appendChild(d); }
+                    var h = document.createElement('h4'); h.textContent = p.title || ''; c.appendChild(h);
+                    var t = document.createElement('p'); t.textContent = p.summary || ''; c.appendChild(t);
+                    var m = document.createElement('span'); m.className = 'blog-more'; m.textContent = '자세히 보기'; c.appendChild(m);
+
+                    a.appendChild(box); a.appendChild(c); frag.appendChild(a);
+                });
+                if (!frag.childNodes.length) return;
+                grid.innerHTML = '';
+                grid.appendChild(frag);
+                grid.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
+            })
+            .catch(function () { /* 기본 카드 유지 */ });
+    })();
 </script>
 
 </body>

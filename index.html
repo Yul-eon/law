@@ -218,6 +218,36 @@
             .service-card p { font-size: 11.5px; }
             .hero-text h2 { font-size: 22px; }
         }
+
+        /* [타이핑 효과] 글자마다 위에 점을 찍으며 한 글자씩 등장 */
+        .typer .ch { position: relative; display: inline-block; animation: typerChIn 0.25s ease-out both; }
+        .typer .ch::before {
+            content: ""; position: absolute; left: 50%; top: -0.02em; width: 0.14em; height: 0.14em; margin-left: -0.07em;
+            border-radius: 50%; background: currentColor; animation: typerDot 0.32s cubic-bezier(.3,1.6,.5,1) both;
+        }
+        .typer.done .ch::before { animation: typerDotFade 0.8s ease forwards; }
+        @keyframes typerChIn { from { opacity: 0; transform: translateY(0.18em); } to { opacity: 1; transform: none; } }
+        @keyframes typerDot { from { opacity: 0; transform: translateY(-0.7em) scale(0.3); } to { opacity: 1; transform: none; } }
+        @keyframes typerDotFade { from { opacity: 1; } to { opacity: 0; } }
+
+        /* [개인파산 바로가기 배너] */
+        .bk-banner { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 900px; margin: 80px auto 0; padding: 36px 46px; border-radius: 18px; color: #fff;
+            background: linear-gradient(120deg, #3b7fd0 0%, #245fae 55%, #123f7d 100%); box-shadow: 0 14px 34px rgba(36,95,174,0.32); transition: transform 0.3s, box-shadow 0.3s; }
+        .bk-banner::after { content: ""; position: absolute; right: -70px; top: -110px; width: 300px; height: 300px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 0 0 36px rgba(255,255,255,0.05); pointer-events: none; }
+        .bk-banner:hover { transform: translateY(-6px); box-shadow: 0 22px 44px rgba(36,95,174,0.42); }
+        .bk-text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; word-break: keep-all; }
+        .bk-text small { font-size: 14px; font-weight: 500; letter-spacing: 2px; color: rgba(255,255,255,0.85); }
+        .bk-text strong { font-size: 30px; font-weight: 700; line-height: 1.3; }
+        .bk-text em { font-style: normal; font-size: 15px; color: rgba(255,255,255,0.9); }
+        .bk-arrow { position: relative; z-index: 1; flex: none; width: 60px; height: 60px; border-radius: 50%; background: #fff; color: #245fae; font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: transform 0.3s; }
+        .bk-banner:hover .bk-arrow { transform: translateX(6px); }
+        @media (max-width: 768px) {
+            .bk-banner { padding: 26px 22px; gap: 14px; margin-top: 56px; }
+            .bk-text strong { font-size: 21px; }
+            .bk-text small { font-size: 12px; }
+            .bk-text em { font-size: 13px; }
+            .bk-arrow { width: 44px; height: 44px; font-size: 22px; }
+        }
     </style>
 </head>
 <body>
@@ -238,9 +268,10 @@
         </div>
         <nav id="main-nav">
             <ul>
-                <li><a href="#introduction" onclick="closeNav()">소개</a></li>
                 <li><a href="#services" onclick="closeNav()">업무분야</a></li>
+                <li><a href="#introduction" onclick="closeNav()">소개</a></li>
                 <li><a href="#location" onclick="closeNav()">오시는 길</a></li>
+                <li><a href="bankruptcy.html" onclick="closeNav()">개인파산</a></li>
                 <li><a href="tel:053-754-2580" class="nav-btn">대표전화<br>053-754-2580</a></li>
             </ul>
         </nav>
@@ -251,7 +282,7 @@
     <div class="container">
         <div class="hero-text reveal">
             <p class="top-tag">TRUST & SOLUTION</p>
-            <h2>의뢰인의 권익 보호를 위해<br><span>최선의 결과</span>를 약속합니다.</h2>
+            <h2>의뢰인의 권익 보호를 위해<br><span class="typer">최선의 결과</span>를 약속합니다.</h2>
             <p>법률사무소 율언(律言)은 정직과 신뢰를 바탕으로 실질적인 솔루션을 제공합니다.</p><br>
             <a href="#contact" class="main-btn">상담예약 신청</a>
         </div>
@@ -358,6 +389,7 @@
                         <li>現) 대구수성경찰서 정보공개심의위원회 위원</li>
                         <li>現) 대구수성경찰서 수사민원상담 변호사</li>
                         <li>現) 대구지방법원 본원 논스톱 국선변호인</li>
+                        <li>現) 대구지방법원 파산관재인</li>
                     </ul>
                 </div>
             </div>
@@ -408,6 +440,14 @@
         <div class="blog-btn-wrap" style="text-align: center; margin-top: 70px;">
             <a href="https://blog.naver.com/goodluck-withus" class="blog-view-all" target="_blank">공식 블로그 바로가기</a>
         </div>
+        <a href="bankruptcy.html" class="bk-banner">
+            <span class="bk-text">
+                <small>개인파산 · 면책 상담</small>
+                <strong>개인파산 페이지 바로가기</strong>
+                <em>파산관재인 경험으로 신청 단계부터 꼼꼼하게</em>
+            </span>
+            <span class="bk-arrow" aria-hidden="true">→</span>
+        </a>
     </div>
 </section>
 
@@ -596,6 +636,41 @@
                     alert('전송에 실패했습니다. 잠시 후 다시 시도하시거나 053-754-2580으로 전화 주세요.');
                 });
         });
+    })();
+</script>
+
+<script>
+    // [타이핑 효과] .typer 문구를 한 글자씩, 글자 위에 점을 찍으며 보여줍니다. (움직임 줄이기 설정이면 바로 표시)
+    (function () {
+        var el = document.querySelector('.typer');
+        if (!el) return;
+        var full = el.textContent;
+        var heading = el.closest('h2');
+        if (heading) heading.setAttribute('aria-label', heading.innerHTML.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        function run() {
+            // 입력 중 줄 높이가 흔들리지 않도록 완성된 상태의 높이를 먼저 고정
+            if (heading) heading.style.minHeight = heading.offsetHeight + 'px';
+            el.textContent = '';
+            var i = 0;
+            (function step() {
+                var c = full.charAt(i++);
+                var visible = c.trim() !== '';
+                if (visible) {
+                    var s = document.createElement('span');
+                    s.className = 'ch'; s.textContent = c;
+                    el.appendChild(s);
+                } else {
+                    el.appendChild(document.createTextNode(c));
+                }
+                if (i < full.length) { setTimeout(step, visible ? 200 : 90); return; }
+                if (heading) heading.style.minHeight = '';
+                setTimeout(function () { el.classList.add('done'); }, 1400);
+            })();
+        }
+        var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+        ready.then(function () { setTimeout(run, 600); });
     })();
 </script>
 

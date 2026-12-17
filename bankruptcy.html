@@ -221,6 +221,25 @@
         .hero-ring { position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; border: 1px solid rgba(203,178,121,0.35); }
         .hero-ring.r1 { width: 520px; height: 520px; right: -140px; top: -180px; }
         .hero-ring.r2 { width: 320px; height: 320px; left: -90px; bottom: -150px; }
+
+        /* [타이핑 효과] 글자마다 위에 점을 찍으며 한 글자씩 등장 */
+        .typer .ch { position: relative; display: inline-block; animation: typerChIn 0.25s ease-out both; }
+        .typer .ch::before {
+            content: ""; position: absolute; left: 50%; top: -0.02em; width: 0.14em; height: 0.14em; margin-left: -0.07em;
+            border-radius: 50%; background: currentColor; animation: typerDot 0.32s cubic-bezier(.3,1.6,.5,1) both;
+        }
+        .typer.done .ch::before { animation: typerDotFade 0.8s ease forwards; }
+        @keyframes typerChIn { from { opacity: 0; transform: translateY(0.18em); } to { opacity: 1; transform: none; } }
+        @keyframes typerDot { from { opacity: 0; transform: translateY(-0.7em) scale(0.3); } to { opacity: 1; transform: none; } }
+        @keyframes typerDotFade { from { opacity: 1; } to { opacity: 0; } }
+
+        /* 섹션 상단 강조 라벨: 굵은 파란 형광펜 (글자보다 살짝 넘치게) */
+        .section-eyebrow { position: relative; display: inline-block; isolation: isolate; margin-bottom: 16px; padding: 0 6px; font-size: 44px; font-weight: 700; letter-spacing: 3px; line-height: 1.4; color: #003366; }
+        .section-eyebrow::before { content: ""; position: absolute; z-index: -1; left: -16px; right: -16px; top: 36%; bottom: 0; background: rgba(70,170,255,0.55); border-radius: 6px 16px 8px 14px;
+            transform: rotate(-1.2deg) scaleX(0); transform-origin: left center; transition: transform 0.9s ease-out 0.3s; }
+        .section-title.active .section-eyebrow::before { transform: rotate(-1.2deg) scaleX(1); }
+        @media (max-width: 768px) { .section-eyebrow { font-size: 34px; } .section-eyebrow::before { left: -10px; right: -10px; } }
+        @media (prefers-reduced-motion: reduce) { .section-eyebrow::before { transform: rotate(-1.2deg) scaleX(1); transition: none; } }
     </style>
 </head>
 <body>
@@ -253,7 +272,7 @@
         <div class="hero-grid">
             <div>
                 <p class="tag">BANKRUPTCY</p>
-                <h2>파산관재인 경험으로<br><span>신청 단계부터</span> 꼼꼼하게</h2>
+                <h2>파산관재인 경험으로<br><span class="typer">신청 단계부터</span> 꼼꼼하게</h2>
                 <p>2013년 6월부터 대구지방법원 파산관재인으로 활동해 온 김철홍 변호사(前 개인파산관재인, 現 법인파산관재인)가 파산·면책 절차를 처음부터 끝까지 직접 상담합니다.</p>
                 <a href="index.html#contact" class="main-btn">상담예약 신청</a><a href="tel:053-754-2580" class="ghost-btn">전화 상담 053-754-2580</a>
             </div>
@@ -309,6 +328,7 @@
 <section id="fit" style="background:#fcfcfc;">
     <div class="container">
         <div class="section-title reveal">
+            <span class="section-eyebrow">개인파산</span>
             <h3>이런 분들께 필요합니다</h3>
             <div class="bar"></div>
         </div>
@@ -495,6 +515,41 @@
         entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('active'); io.unobserve(e.target); } });
     }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+</script>
+
+<script>
+    // [타이핑 효과] .typer 문구를 한 글자씩, 글자 위에 점을 찍으며 보여줍니다. (움직임 줄이기 설정이면 바로 표시)
+    (function () {
+        var el = document.querySelector('.typer');
+        if (!el) return;
+        var full = el.textContent;
+        var heading = el.closest('h2');
+        if (heading) heading.setAttribute('aria-label', heading.innerHTML.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        function run() {
+            // 입력 중 줄 높이가 흔들리지 않도록 완성된 상태의 높이를 먼저 고정
+            if (heading) heading.style.minHeight = heading.offsetHeight + 'px';
+            el.textContent = '';
+            var i = 0;
+            (function step() {
+                var c = full.charAt(i++);
+                var visible = c.trim() !== '';
+                if (visible) {
+                    var s = document.createElement('span');
+                    s.className = 'ch'; s.textContent = c;
+                    el.appendChild(s);
+                } else {
+                    el.appendChild(document.createTextNode(c));
+                }
+                if (i < full.length) { setTimeout(step, visible ? 200 : 90); return; }
+                if (heading) heading.style.minHeight = '';
+                setTimeout(function () { el.classList.add('done'); }, 1400);
+            })();
+        }
+        var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+        ready.then(function () { setTimeout(run, 600); });
+    })();
 </script>
 </body>
 </html>
